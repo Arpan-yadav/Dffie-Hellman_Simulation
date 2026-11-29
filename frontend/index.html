@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diffie-Hellman &amp; MITM Simulator — Activity 15</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              surface: '#0F172A',
+              'on-surface': '#F8FAFC',
+              'surface-container': '#1E293B',
+              'on-surface-container': '#F8FAFC',
+              'surface-container-low': '#0B1120',
+              'on-surface-container-low': '#E2E8F0',
+              'surface-container-high': '#283044',
+              'on-surface-container-high': '#F8FAFC',
+              outline: '#334155',
+              'outline-subtle': '#1E293B',
+              'text-secondary': '#94A3B8',
+              'text-muted': '#64748B',
+              primary: '#494BD6',
+              'on-primary': '#FFFFFF',
+              'indigo-accent': '#6366F1',
+              'indigo-soft': '#1E1B4B',
+              'on-indigo-soft': '#C0C1FF',
+              'emerald-secure': '#10B981',
+              'emerald-container': '#003824',
+              'on-emerald-container': '#6FFBBE',
+              'rose-compromised': '#F43F5E',
+              'rose-container': '#40000D',
+              'on-rose-container': '#FFB2B7',
+              'amber-intercept': '#F59E0B',
+              'amber-container': '#2A1700',
+              'on-amber-container': '#FFB95F',
+            },
+            fontFamily: {
+              headline: ['"Inter"', 'sans-serif'],
+              body: ['"Inter"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        overflow: hidden;
+        white-space: nowrap;
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface font-body antialiased selection:bg-indigo-soft selection:text-on-indigo-soft">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
