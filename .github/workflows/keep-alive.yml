@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Ping Render /api/health
         env:
-          RENDER_URL: ${{ vars.RENDER_URL }}
+          RENDER_URL: ${{ vars['RENDER_URL'] }}
         run: |
           if [ -z "$RENDER_URL" ]; then
             echo "RENDER_URL repository variable is not set. Skipping ping."
