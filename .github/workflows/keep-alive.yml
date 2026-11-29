@@ -1,0 +1,22 @@
+name: Keep Render Backend Warm
+
+on:
+  schedule:
+    # Ping /api/health every 14 minutes (Render free tier sleeps after 15 min)
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render /api/health
+        env:
+          RENDER_URL: ${{ vars.RENDER_URL }}
+        run: |
+          if [ -z "$RENDER_URL" ]; then
+            echo "RENDER_URL repository variable is not set. Skipping ping."
+            exit 0
+          fi
+          curl -fsS --max-time 60 "${RENDER_URL}/api/health"
+          echo ""
