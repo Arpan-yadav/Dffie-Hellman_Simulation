@@ -1,9 +1,11 @@
-export type ParameterPreset = 'educational' | 'medium' | 'rfc3526';
+export type ParameterPreset = 'educational' | 'medium' | 'rfc3526' | 'custom';
 export type TamperMode = null | 'public_key' | 'signature' | 'wrong_key';
 export type DashboardTab = 'normal' | 'mitm' | 'authenticated' | 'comparison';
 
 export interface SimulationRequest {
   preset: ParameterPreset;
+  custom_p?: number | null;
+  custom_g?: number | null;
   randomize: boolean;
   alice_private: number | null;
   bob_private: number | null;

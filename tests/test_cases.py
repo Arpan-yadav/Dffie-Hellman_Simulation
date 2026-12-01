@@ -143,3 +143,38 @@ def test_tc10_repeated_normal_exchange() -> None:
     auth = run_authenticated_dh()
     comparison = compare_protocol_transcripts(normal.transcript, mitm.transcript, auth.transcript)
     assert len(comparison) == 4
+
+
+def test_tc11_api_custom_public_parameters_and_dynamic_inputs() -> None:
+    """TC11: Custom public parameters (p, g) and dynamic inputs propagate across all tabs."""
+    from fastapi import HTTPException
+    from api.server import SimulationRequest, simulate
+
+    res = simulate(
+        SimulationRequest(
+            preset="custom",
+            custom_p=47,
+            custom_g=5,
+            alice_private=11,
+            bob_private=19,
+            eve_private_for_alice=9,
+            eve_private_for_bob=17,
+            original_message="Pay 100",
+            modified_message="Pay 9999",
+            tamper_mode=None,
+        )
+    )
+    assert res["parameters"]["p"] == "47"
+    assert res["parameters"]["g"] == "5"
+    assert res["normal"]["alice_public"] == str(pow(5, 11, 47))
+    assert res["normal"]["bob_public"] == str(pow(5, 19, 47))
+    expected_k = pow(pow(5, 19, 47), 11, 47)
+    assert res["normal"]["alice_shared_secret"] == str(expected_k)
+    assert res["normal"]["bob_shared_secret"] == str(expected_k)
+    assert res["normal"]["verified_match"] is True
+    assert res["mitm"]["bob_received_message"] == "Pay 9999"
+    assert res["authenticated"]["alice_shared_secret"] == str(expected_k)
+    assert res["authenticated"]["secure_message_received"] == "Pay 100"
+
+    with pytest.raises(HTTPException):
+        simulate(SimulationRequest(preset="custom", custom_p=21, custom_g=5))

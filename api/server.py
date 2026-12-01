@@ -48,7 +48,9 @@ app.add_middleware(
 class SimulationRequest(BaseModel):
     """Input parameters for running all three Diffie-Hellman simulations."""
 
-    preset: Literal["educational", "medium", "rfc3526"] = "educational"
+    preset: Literal["educational", "medium", "rfc3526", "custom"] = "educational"
+    custom_p: Optional[int] = Field(default=None)
+    custom_g: Optional[int] = Field(default=None)
     randomize: bool = False
     alice_private: Optional[int] = Field(default=6)
     bob_private: Optional[int] = Field(default=15)
@@ -82,6 +84,13 @@ def simulate(req: SimulationRequest) -> dict:
         p, g = 23, 5
     elif req.preset == "medium":
         p, g = 353, 3
+    elif req.preset == "custom":
+        if req.custom_p is None or req.custom_g is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Both custom_p and custom_g are required when preset is 'custom'.",
+            )
+        p, g = req.custom_p, req.custom_g
     else:
         p, g = RFC3526_2048_P, RFC3526_2048_G
 

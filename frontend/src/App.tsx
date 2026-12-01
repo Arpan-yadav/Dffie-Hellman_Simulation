@@ -21,6 +21,8 @@ const TABS: { id: DashboardTab; label: string; icon: string }[] = [
 export function App() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('normal');
   const [preset, setPreset] = useState<ParameterPreset>('educational');
+  const [customP, setCustomP] = useState<number>(23);
+  const [customG, setCustomG] = useState<number>(5);
   const [randomize, setRandomize] = useState<boolean>(false);
   const [alicePrivate, setAlicePrivate] = useState<number>(6);
   const [bobPrivate, setBobPrivate] = useState<number>(15);
@@ -41,6 +43,8 @@ export function App() {
       try {
         const result = await runSimulation({
           preset,
+          custom_p: preset === 'custom' ? customP : null,
+          custom_g: preset === 'custom' ? customG : null,
           randomize,
           alice_private: alicePrivate,
           bob_private: bobPrivate,
@@ -59,6 +63,8 @@ export function App() {
     },
     [
       preset,
+      customP,
+      customG,
       randomize,
       alicePrivate,
       bobPrivate,
@@ -71,26 +77,47 @@ export function App() {
   );
 
   useEffect(() => {
-    void executeSimulation();
+    const timer = window.setTimeout(() => {
+      void executeSimulation();
+    }, 200);
+    return () => window.clearTimeout(timer);
   }, [executeSimulation]);
 
   const handlePresetChange = (next: ParameterPreset) => {
     setPreset(next);
     if (next === 'educational') {
+      setCustomP(23);
+      setCustomG(5);
       setAlicePrivate(6);
       setBobPrivate(15);
       setEveForAlice(7);
       setEveForBob(13);
       setRandomize(false);
     } else if (next === 'medium') {
+      setCustomP(353);
+      setCustomG(3);
       setAlicePrivate(97);
       setBobPrivate(233);
       setEveForAlice(41);
       setEveForBob(179);
       setRandomize(false);
+    } else if (next === 'custom') {
+      if (customP < 5) setCustomP(47);
+      if (customG < 2) setCustomG(5);
+      setRandomize(false);
     } else {
       setRandomize(true);
     }
+  };
+
+  const handleCustomPChange = (val: number) => {
+    setPreset('custom');
+    setCustomP(val);
+  };
+
+  const handleCustomGChange = (val: number) => {
+    setPreset('custom');
+    setCustomG(val);
   };
 
   const handleTamperChange = (mode: TamperMode) => {
@@ -131,8 +158,8 @@ export function App() {
       {/* Main Content */}
       <main className="max-w-7xl w-full mx-auto px-6 py-6 space-y-6 flex-1">
         {/* Parameter Toolbar */}
-        <section className="rounded-xl border border-outline bg-surface-container p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+        <section className="rounded-xl border border-outline bg-surface-container p-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-9 gap-3 items-end">
             <label className="block lg:col-span-2">
               <span className="text-xs font-medium text-text-secondary">Parameter Preset</span>
               <select
@@ -142,8 +169,34 @@ export function App() {
               >
                 <option value="educational">Educational (p = 23, g = 5)</option>
                 <option value="medium">Medium Prime (p = 353, g = 3)</option>
+                <option value="custom">Custom Public Params (p, g)</option>
                 <option value="rfc3526">RFC 3526 (2048-bit MODP)</option>
               </select>
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-medium text-text-secondary">Prime (p)</span>
+              <input
+                type="number"
+                min={5}
+                disabled={preset === 'rfc3526'}
+                value={preset === 'rfc3526' ? '' : customP}
+                placeholder={preset === 'rfc3526' ? '2048-bit' : undefined}
+                onChange={(e) => handleCustomPChange(Number(e.target.value))}
+                className="mt-1 w-full rounded-lg border border-outline bg-surface-container-low px-3 py-2 text-xs font-mono text-on-surface focus:border-indigo-accent focus:outline-none disabled:opacity-50"
+              />
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-medium text-text-secondary">Generator (g)</span>
+              <input
+                type="number"
+                min={2}
+                disabled={preset === 'rfc3526'}
+                value={preset === 'rfc3526' ? 2 : customG}
+                onChange={(e) => handleCustomGChange(Number(e.target.value))}
+                className="mt-1 w-full rounded-lg border border-outline bg-surface-container-low px-3 py-2 text-xs font-mono text-on-surface focus:border-indigo-accent focus:outline-none disabled:opacity-50"
+              />
             </label>
 
             <label className="block">
@@ -218,6 +271,11 @@ export function App() {
               </button>
             </div>
           </div>
+          {preset === 'custom' && (
+            <p className="text-[11px] font-mono text-text-secondary">
+              Custom mode active: p must be a prime ≥ 5, generator g must satisfy 1 &lt; g &lt; p, and private keys must satisfy 2 ≤ key ≤ p - 2.
+            </p>
+          )}
         </section>
 
         {/* Navigation Tabs */}
@@ -245,7 +303,7 @@ export function App() {
         {/* Error Display */}
         {error && (
           <div className="rounded-xl border border-rose-compromised/50 bg-rose-container/50 px-5 py-3 text-xs font-mono text-on-rose-container">
-            Error: {error} (Ensure FastAPI backend is running: <code>python api/server.py</code>)
+            Error: {error}
           </div>
         )}
 
