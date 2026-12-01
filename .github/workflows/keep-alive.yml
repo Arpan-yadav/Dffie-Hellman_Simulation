@@ -12,11 +12,7 @@ jobs:
     steps:
       - name: Ping Render /api/health
         env:
-          RENDER_URL: ${{ vars['RENDER_URL'] }}
+          RENDER_URL: https://dffie-hellman-simulation.onrender.com
         run: |
-          if [ -z "$RENDER_URL" ]; then
-            echo "RENDER_URL repository variable is not set. Skipping ping."
-            exit 0
-          fi
           curl -fsS --max-time 60 "${RENDER_URL}/api/health"
           echo ""

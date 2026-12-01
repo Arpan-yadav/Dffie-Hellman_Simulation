@@ -33,7 +33,7 @@ import os
 
 _raw = os.getenv("ALLOWED_ORIGINS", "*")
 _origins: list[str] = (
-    ["*"] if _raw.strip() == "*" else [o.strip() for o in _raw.split(",") if o.strip()]
+    ["*"] if _raw.strip() == "*" else [o.strip().rstrip("/") for o in _raw.split(",") if o.strip()]
 )
 
 app.add_middleware(

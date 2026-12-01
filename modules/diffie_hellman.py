@@ -96,11 +96,22 @@ def validate_public_key(pub_key: int, p: int) -> None:
         )
 
 
-def generate_private_key(p: int) -> int:
-    """Generate a cryptographically random private key in [2, p - 2]."""
+def generate_private_key(p: int, g: Optional[int] = None) -> int:
+    """Generate a cryptographically random private key in [2, p - 2].
+
+    When generator g is provided, ensures the resulting public key g^priv mod p
+    also satisfies 2 <= pub <= p - 2 (avoiding degenerate keys on small primes).
+    """
     if p < 5:
         raise DHParameterError("Prime p must be at least 5.")
-    return secrets.randbelow(p - 3) + 2
+    for _ in range(32):
+        candidate = secrets.randbelow(p - 3) + 2
+        if g is None:
+            return candidate
+        pub = pow(g, candidate, p)
+        if 2 <= pub <= p - 2:
+            return candidate
+    raise DHParameterError(f"Failed to sample a non-degenerate private key for p={p}, g={g}.")
 
 
 def compute_public_key(g: int, private_key: int, p: int) -> int:
@@ -167,8 +178,8 @@ def run_normal_dh(
     """Execute a complete normal Diffie-Hellman exchange between Alice and Bob."""
     validate_parameters(p, g)
 
-    a = alice_private if alice_private is not None else generate_private_key(p)
-    b = bob_private if bob_private is not None else generate_private_key(p)
+    a = alice_private if alice_private is not None else generate_private_key(p, g)
+    b = bob_private if bob_private is not None else generate_private_key(p, g)
     validate_private_key(a, p)
     validate_private_key(b, p)
 

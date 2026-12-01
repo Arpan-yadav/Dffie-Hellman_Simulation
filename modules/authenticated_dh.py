@@ -115,8 +115,8 @@ def run_authenticated_dh(
     """
     validate_parameters(p, g)
 
-    a = alice_private if alice_private is not None else generate_private_key(p)
-    b = bob_private if bob_private is not None else generate_private_key(p)
+    a = alice_private if alice_private is not None else generate_private_key(p, g)
+    b = bob_private if bob_private is not None else generate_private_key(p, g)
     validate_private_key(a, p)
     validate_private_key(b, p)
 
@@ -144,7 +144,7 @@ def run_authenticated_dh(
     verification_key_for_alice = alice_kp.public_key
 
     if tamper_mode == "public_key":
-        eve_priv = generate_private_key(p)
+        eve_priv = generate_private_key(p, g)
         transmitted_A = compute_public_key(g, eve_priv, p)
         if transmitted_A == A:
             transmitted_A = (A % (p - 2)) + 2

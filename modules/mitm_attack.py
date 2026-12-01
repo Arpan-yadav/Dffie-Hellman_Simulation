@@ -90,10 +90,10 @@ def run_mitm_attack(
     """Execute a complete MITM attack simulation against unauthenticated Diffie-Hellman."""
     validate_parameters(p, g)
 
-    a = alice_private if alice_private is not None else generate_private_key(p)
-    b = bob_private if bob_private is not None else generate_private_key(p)
-    e1 = eve_private_for_alice if eve_private_for_alice is not None else generate_private_key(p)
-    e2 = eve_private_for_bob if eve_private_for_bob is not None else generate_private_key(p)
+    a = alice_private if alice_private is not None else generate_private_key(p, g)
+    b = bob_private if bob_private is not None else generate_private_key(p, g)
+    e1 = eve_private_for_alice if eve_private_for_alice is not None else generate_private_key(p, g)
+    e2 = eve_private_for_bob if eve_private_for_bob is not None else generate_private_key(p, g)
 
     for key in (a, b, e1, e2):
         validate_private_key(key, p)
